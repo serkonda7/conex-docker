@@ -125,4 +125,4 @@ printf '%s\n' AGFEO_LDAP_TLS_CERT=/etc/agfeo-ldap/cert.pem AGFEO_LDAP_TLS_KEY=/e
 docker compose up -d
 ```
 
-conex user and Dashboard setup, see [conex docs](https://github.com/serkonda7/conex/blob/main/docs/integrations/agfeo.md).
+conex user and Dashboard setup, see [conex docs](https://github.com/serkonda7/conex/blob/main/docs/src/integrations/agfeo.md).

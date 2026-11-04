@@ -44,8 +44,9 @@ WORKDIR /src
 COPY --from=conex-src package.json bun.lock ./
 COPY --from=conex-src server/package.json server/
 COPY --from=conex-src client/package.json client/
-COPY --from=conex-src shared/package.json shared/
-COPY --from=conex-src plugins/agfeo-ldap/package.json plugins/agfeo-ldap/
+COPY --from=conex-src packages/shared/package.json packages/shared/
+COPY --from=conex-src packages/device-schema/package.json packages/device-schema/
+COPY --from=conex-src packages/plugins/agfeo-ldap/package.json packages/plugins/agfeo-ldap/
 RUN --mount=type=cache,target=/root/.bun/install/cache \
 	bun install --frozen-lockfile
 
@@ -57,7 +58,7 @@ COPY --from=conex-src \
 COPY --from=conex-commit /commit /tmp/commit
 RUN bun run --cwd server build \
 	&& CONEX_COMMIT="$(cat /tmp/commit)" bun run --cwd client build \
-	&& bun run --cwd plugins/agfeo-ldap build
+	&& bun run --cwd packages/plugins/agfeo-ldap build
 
 # ---------------------------------------------------------------------------
 # conex: API server (bun, Postgres via CONEX_DATABASE_URL). Listens on :3000.
@@ -125,7 +126,7 @@ LABEL org.opencontainers.image.title="conex-agfeo-ldap" \
 	org.opencontainers.image.version="${CONEX_VERSION}"
 
 WORKDIR /opt/agfeo-ldap
-COPY --from=builder /src/plugins/agfeo-ldap/dist/ ./dist/
+COPY --from=builder /src/packages/plugins/agfeo-ldap/dist/ ./dist/
 
 ENV AGFEO_LDAP_CONEX_URL=http://conex:3000
 ENV AGFEO_LDAP_PORT=1389
