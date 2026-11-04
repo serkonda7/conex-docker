@@ -13,20 +13,6 @@ Defaults to the conex `main` branch, see [Version](#version).
 Optional: `agfeo-ldap`, see [AGFEO Dashboard](#agfeo-dashboard-optional).
 
 
-## Quickstart
-```sh
-git clone https://github.com/serkonda7/conex-docker conex-docker
-cd conex-docker
-cp docker-compose.override.yml.example docker-compose.override.yml
-sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
-sed "s/^appKey = .*/appKey = \"$(openssl rand -hex 48)\"/" config.toml.example > config.toml
-docker compose up -d --build
-```
-
-Open <https://localhost> and create the admin account. For the certificate
-warning, see [HTTPS](#https).
-
-
 ## Updating
 ```sh
 # Optional: pin a release, see Version
@@ -65,6 +51,20 @@ docker compose run --rm --no-deps -v "$PWD/backups:/backup:ro" --entrypoint sh c
 # Restart
 docker compose up -d
 ```
+
+
+## Quickstart
+```sh
+git clone https://github.com/serkonda7/conex-docker conex-docker
+cd conex-docker
+cp docker-compose.override.yml.example docker-compose.override.yml
+sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
+sed "s/^appKey = .*/appKey = \"$(openssl rand -hex 48)\"/" config.toml.example > config.toml
+docker compose up -d --build
+```
+
+Open <https://localhost> and create the admin account. For the certificate
+warning, see [HTTPS](#https).
 
 
 ## Configuration
