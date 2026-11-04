@@ -27,8 +27,9 @@ docker compose exec -T conex tar czf - -C /opt/conex/data . > backups/conex-data
 git pull
 docker compose up -d --build
 
-# Optional: drop old images
+# Optional: Cleanup space (unused images, build cache)
 docker image prune -f
+docker builder prune -f
 ```
 
 
