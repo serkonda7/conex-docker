@@ -8,7 +8,7 @@ Defaults to the conex `main` branch, see [Version](#version).
 | ----------- | ----------------------------------------------------- | ---- |
 | `conex`     | bun API server, state in the `/opt/conex/data` volume | 3000 |
 | `conex-web` | Caddy serving the UI over HTTPS, proxying `/api/*`    | 443  |
-| `postgres`  | `postgres:17-alpine`, the conex database              | 5432 |
+| `postgres`  | `postgres:18-alpine`, the conex database              | 5432 |
 
 Optional: `agfeo-ldap`, see [AGFEO Dashboard](#agfeo-dashboard-optional).
 
@@ -52,6 +52,31 @@ docker compose run --rm --no-deps -v "$PWD/backups:/backup:ro" --entrypoint sh c
 # Restart
 docker compose up -d
 ```
+
+
+### Postgres 17 to 18
+Postgres 18 uses a new volume (`conex-postgres18-data`), the old one stays
+untouched. Migrate once with dump and restore:
+
+```sh
+DUMP=backups/conex-pre-pg18-$(date +%F).dump
+
+# Dump from Postgres 17
+docker compose stop conex conex-web
+docker compose exec -T postgres pg_dump -U conex -Fc conex > $DUMP
+
+# Start Postgres 18 on the new volume and restore
+git pull
+docker compose up -d --wait postgres
+docker compose exec -T postgres pg_restore -U conex -d conex --no-owner < $DUMP
+
+# Restart
+docker compose up -d --build
+```
+
+Rollback: `git checkout` the previous commit and `docker compose up -d --build`,
+the Postgres 17 volume still holds the old data. Once Postgres 18 runs fine,
+remove it with `docker volume rm <project>_conex-postgres-data`.
 
 
 ## Quickstart
