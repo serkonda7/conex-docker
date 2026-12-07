@@ -1,7 +1,11 @@
+# Deployment config files
 docker-compose.override.yml
 config.toml
 *.env.local
 .env
 certs/
+
+# Data Backups
 *.dump
 *.tar.gz
+backups/*
