@@ -45,7 +45,6 @@ COPY --from=conex-src package.json bun.lock ./
 COPY --from=conex-src server/package.json server/
 COPY --from=conex-src client/package.json client/
 COPY --from=conex-src packages/shared/package.json packages/shared/
-COPY --from=conex-src packages/device-schema/package.json packages/device-schema/
 COPY --from=conex-src packages/plugins/agfeo-ldap/package.json packages/plugins/agfeo-ldap/
 RUN --mount=type=cache,target=/root/.bun/install/cache \
 	bun install --frozen-lockfile
