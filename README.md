@@ -1,19 +1,6 @@
 # conex-docker
 Docker deployment for [conex](https://github.com/serkonda7/conex).
 
-Two images built by the `Dockerfile`, and a stock Postgres.
-Defaults to the conex `main` branch, see [Version](#version).
-
-| Service     | Contents                                              | Port |
-| ----------- | ----------------------------------------------------- | ---- |
-| `conex`     | bun API server, state in the `/opt/conex/data` volume | 3000 |
-| `conex-web` | Caddy serving the UI over HTTPS, proxying `/api/*`    | 443  |
-| `postgres`  | `postgres:18-alpine`, the conex database              | 5432 |
-
-Optional:
-- `agfeo-ldap`, see [AGFEO Dashboard](#agfeo-dashboard-optional)
-- [AI](#ai-optional) via `opencode serve`.
-
 
 ## Updating
 ```sh
@@ -79,6 +66,38 @@ docker compose up -d --build
 Rollback: `git checkout` the previous commit and `docker compose up -d --build`,
 the Postgres 17 volume still holds the old data. Once Postgres 18 runs fine,
 remove it with `docker volume rm <project>_conex-postgres-data`.
+
+
+## Services
+```mermaid
+flowchart LR
+  client([Browser])
+  agfeo([AGFEO Dashboard])
+  subgraph host [Host]
+    subgraph compose [Docker Compose]
+      web[conex-web]
+      ldap[agfeo-ldap]
+      conex[conex]
+      postgres[(postgres)]
+    end
+    opencode([opencode serve])
+  end
+  client -- "80/443" --> web
+  agfeo -. "389/636" .-> ldap
+  web -- "/api/*" --> conex
+  ldap -.-> conex
+  conex --> postgres
+  conex -. AI .-> opencode
+```
+
+| Service      | Contents                                                   | Port    | Volume                            |
+| ------------ | ---------------------------------------------------------- | ------- | --------------------------------- |
+| `conex`      | bun API server                                             | 3000    | `conex-data` at `/opt/conex/data` |
+| `conex-web`  | Caddy serving the UI over HTTPS, proxying `/api/*`         | 80, 443 | `conex-web-data`, certificates    |
+| `postgres`   | `postgres:18-alpine`, the conex database                   | 5432    | `conex-postgres18-data`           |
+| `agfeo-ldap` | Optional, see [AGFEO Dashboard](#agfeo-dashboard-optional) | 1389    | -                                 |
+
+The [AI integration](#ai-optional) uses an `opencode serve` running on the host, outside of compose.
 
 
 ## Quickstart
