@@ -4,3 +4,8 @@
 [auth]
 # Secret for signing sessions, min. 32 chars: `openssl rand -hex 48`.
 appKey = ""
+
+# AI updates of device types and manufacturers via `opencode serve` on the
+# host, see README (AI). Password: OPENCODE_SERVER_PASSWORD in .env.
+# [ai.opencode]
+# url = "http://host.docker.internal:4096"

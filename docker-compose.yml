@@ -8,6 +8,10 @@ services:
         CONEX_VERSION: ${CONEX_VERSION:-main}
     environment:
       CONEX_DATABASE_URL: postgres://conex:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/conex
+      OPENCODE_SERVER_PASSWORD: ${OPENCODE_SERVER_PASSWORD:-}
+    # Reach an `opencode serve` on the host for AI (see README).
+    extra_hosts:
+      - host.docker.internal:host-gateway
     restart: unless-stopped
     depends_on:
       postgres:

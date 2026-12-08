@@ -10,7 +10,9 @@ Defaults to the conex `main` branch, see [Version](#version).
 | `conex-web` | Caddy serving the UI over HTTPS, proxying `/api/*`    | 443  |
 | `postgres`  | `postgres:18-alpine`, the conex database              | 5432 |
 
-Optional: `agfeo-ldap`, see [AGFEO Dashboard](#agfeo-dashboard-optional).
+Optional:
+- `agfeo-ldap`, see [AGFEO Dashboard](#agfeo-dashboard-optional)
+- [AI](#ai-optional) via `opencode serve`.
 
 
 ## Updating
@@ -152,3 +154,25 @@ docker compose up -d
 ```
 
 conex user and Dashboard setup, see [conex docs](https://github.com/serkonda7/conex/blob/main/docs/src/integrations/agfeo.md).
+
+
+### AI (optional)
+AI updates of device types and manufacturers use the free OpenCode Zen models
+through an `opencode serve` instance. Run it on the host, logged in to OpenCode,
+listening on the Docker bridge (not only `127.0.0.1`):
+
+```sh
+OPENCODE_SERVER_PASSWORD=$(openssl rand -hex 24)
+echo "OPENCODE_SERVER_PASSWORD=$OPENCODE_SERVER_PASSWORD" >> .env
+OPENCODE_SERVER_PASSWORD=$OPENCODE_SERVER_PASSWORD opencode serve --hostname 0.0.0.0 --port 4096
+```
+
+Keep port 4096 firewalled from outside. Then enable it in `config.toml`:
+
+```toml
+[ai.opencode]
+url = "http://host.docker.internal:4096"
+```
+
+`docker compose up -d`, then pick a default model under Administration →
+Global settings. Details, see [conex docs](https://github.com/serkonda7/conex/blob/main/docs/src/integrations/ai.md).
