@@ -24,6 +24,9 @@
 	# Hashed build assets can be cached forever.
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
+	# Everything else (index.html etc.) revalidates, so deploys take effect.
+	@static not path /assets/* /api/*
+	header @static Cache-Control "no-cache"
 
 	# SPA with history routing: unknown paths fall back to index.html.
 	handle {
@@ -42,6 +45,6 @@
 
 	log {
 		output stdout
-		format console
+		format json
 	}
 }

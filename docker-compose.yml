@@ -1,3 +1,9 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   conex:
     image: ${CONEX_IMAGE:-conex}:${CONEX_VERSION:-main}
@@ -13,6 +19,7 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     restart: unless-stopped
+    logging: *logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -36,6 +43,7 @@ services:
       CONEX_HOST: ${CONEX_HOST:-localhost}
       CONEX_TLS: ${CONEX_TLS:-auto}
     restart: unless-stopped
+    logging: *logging
     depends_on:
       conex:
         condition: service_healthy
@@ -57,6 +65,7 @@ services:
       AGFEO_LDAP_TLS_KEY: ${AGFEO_LDAP_TLS_KEY:-}
       AGFEO_LDAP_DEBUG: ${AGFEO_LDAP_DEBUG:-}
     restart: unless-stopped
+    logging: *logging
     depends_on:
       conex:
         condition: service_healthy
@@ -68,6 +77,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: conex
     restart: unless-stopped
+    logging: *logging
     volumes:
       - conex-postgres18-data:/var/lib/postgresql
     healthcheck:
@@ -80,5 +90,4 @@ services:
 volumes:
   conex-data:
   conex-web-data:
-  conex-postgres-data: # Postgres 17, unused since 18. Keep for rollback.
   conex-postgres18-data:
