@@ -6,7 +6,7 @@ x-logging: &logging
 
 services:
   conex:
-    image: ${CONEX_IMAGE:-conex}:${CONEX_VERSION:-main}
+    image: ${CONEX_IMAGE:-ghcr.io/serkonda7/conex}:${CONEX_VERSION:-main}
     build:
       context: .
       target: conex
@@ -33,7 +33,7 @@ services:
           create_host_path: false
 
   conex-web:
-    image: ${CONEX_IMAGE:-conex}-web:${CONEX_VERSION:-main}
+    image: ${CONEX_IMAGE:-ghcr.io/serkonda7/conex}-web:${CONEX_VERSION:-main}
     build:
       context: .
       target: conex-web
@@ -52,7 +52,7 @@ services:
 
   # Optional, enable with the agfeo-ldap profile (see README).
   agfeo-ldap:
-    image: ${CONEX_IMAGE:-conex}-agfeo-ldap:${CONEX_VERSION:-main}
+    image: ${CONEX_IMAGE:-ghcr.io/serkonda7/conex}-agfeo-ldap:${CONEX_VERSION:-main}
     build:
       context: .
       target: agfeo-ldap

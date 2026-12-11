@@ -12,9 +12,10 @@ sed -i "s/^#\?CONEX_VERSION=.*/CONEX_VERSION=$CONEX_VERSION/" .env
 docker compose exec -T postgres pg_dump -U conex -Fc conex > backups/conex-$(date +%F).dump
 docker compose exec -T conex tar czf - -C /opt/conex/data . > backups/conex-data-$(date +%F).tar.gz
 
-# Rebuild and restart
+# Update and restart
 git pull
-docker compose up -d --build
+docker compose pull          # stable or release tag
+docker compose up -d         # add --build for main or another branch
 
 # Optional: Cleanup space (unused images, build cache)
 docker image prune -f
@@ -28,10 +29,10 @@ docker builder prune -f
 CONEX_VERSION=1.1.0
 BACKUP_DATE=2026-10-01
 
-# Rebuild
+# Pull
 docker compose stop conex
 sed -i "s/^#\?CONEX_VERSION=.*/CONEX_VERSION=$CONEX_VERSION/" .env
-docker compose build
+docker compose pull
 
 # Restore
 docker compose exec -T postgres pg_restore -U conex -d conex --clean --if-exists < backups/conex-$BACKUP_DATE.dump
@@ -60,10 +61,10 @@ docker compose up -d --wait postgres
 docker compose exec -T postgres pg_restore -U conex -d conex --no-owner < $DUMP
 
 # Restart
-docker compose up -d --build
+docker compose up -d
 ```
 
-Rollback: `git checkout` the previous commit and `docker compose up -d --build`,
+Rollback: `git checkout` the previous commit and `docker compose up -d`,
 the Postgres 17 volume still holds the old data. Once Postgres 18 runs fine,
 remove it with `docker volume rm <project>_conex-postgres-data`.
 
@@ -107,7 +108,7 @@ cd conex-docker
 cp docker-compose.override.yml.example docker-compose.override.yml
 sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
 sed "s/^appKey = .*/appKey = \"$(openssl rand -hex 48)\"/" config.toml.example > config.toml
-docker compose up -d --build
+docker compose up -d
 ```
 
 Open <https://localhost> and create the admin account. For the certificate
@@ -122,15 +123,18 @@ warning, see [HTTPS](#https).
 
 
 ### Version
-`CONEX_VERSION` in `.env` selects the conex source and is also the image tag:
+`CONEX_VERSION` in `.env` selects the conex version and is also the image tag:
 
-- `stable`: latest release tag
+- `stable`: latest release
+- a release tag, e.g. `1.1.0`
 - `main`: the `main` branch
 - any other branch, e.g. `feat-foobar`
-- a release tag, e.g. `1.1.0`
 
-`docker compose up -d --build` fetches the given version.
-The value must be a valid docker tag.
+Releases (`stable` and tags) are prebuilt by conex CI and published to
+`ghcr.io/serkonda7/conex{,-web,-agfeo-ldap}`, get them with `docker compose pull`.
+
+Branches are built locally from the conex repository with
+`docker compose up -d --build`. The value must be a valid docker tag.
 
 
 ### HTTPS
@@ -160,7 +164,8 @@ LDAP contact directory for the AGFEO Dashboard, on host port 389:
 
 ```sh
 echo 'COMPOSE_PROFILES=agfeo-ldap' >> .env
-docker compose up -d --build
+docker compose pull agfeo-ldap   # or `up -d --build` for a branch
+docker compose up -d
 ```
 
 LDAPS (plain LDAP sends passwords unencrypted): put `cert.pem` and `key.pem`
