@@ -46,6 +46,9 @@ COPY --from=conex-src server/package.json server/
 COPY --from=conex-src client/package.json client/
 COPY --from=conex-src packages/shared/package.json packages/shared/
 COPY --from=conex-src packages/plugins/agfeo-ldap/package.json packages/plugins/agfeo-ldap/
+COPY --from=conex-src packages/tanss-api/package.json packages/tanss-api/
+COPY --from=conex-src packages/octoja-api/package.json packages/octoja-api/
+COPY --from=conex-src packages/unifi-api/package.json packages/unifi-api/
 RUN --mount=type=cache,target=/root/.bun/install/cache \
 	bun install --frozen-lockfile
 
