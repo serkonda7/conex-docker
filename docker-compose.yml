@@ -6,12 +6,12 @@ x-logging: &logging
 
 services:
   conex:
-    image: ${CONEX_IMAGE:-ghcr.io/serkonda7/conex}:${CONEX_VERSION:-main}
+    image: ${CONEX_IMAGE:-ghcr.io/serkonda7/conex}:${CONEX_VERSION:-stable}
     build:
       context: .
       target: conex
       args:
-        CONEX_VERSION: ${CONEX_VERSION:-main}
+        CONEX_VERSION: ${CONEX_VERSION:-stable}
     environment:
       CONEX_DATABASE_URL: postgres://conex:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/conex
       OPENCODE_SERVER_PASSWORD: ${OPENCODE_SERVER_PASSWORD:-}
@@ -33,12 +33,12 @@ services:
           create_host_path: false
 
   conex-web:
-    image: ${CONEX_IMAGE:-ghcr.io/serkonda7/conex}-web:${CONEX_VERSION:-main}
+    image: ${CONEX_IMAGE:-ghcr.io/serkonda7/conex}-web:${CONEX_VERSION:-stable}
     build:
       context: .
       target: conex-web
       args:
-        CONEX_VERSION: ${CONEX_VERSION:-main}
+        CONEX_VERSION: ${CONEX_VERSION:-stable}
     environment:
       CONEX_HOST: ${CONEX_HOST:-localhost}
       CONEX_TLS: ${CONEX_TLS:-auto}
@@ -52,12 +52,12 @@ services:
 
   # Optional, enable with the agfeo-ldap profile (see README).
   agfeo-ldap:
-    image: ${CONEX_IMAGE:-ghcr.io/serkonda7/conex}-agfeo-ldap:${CONEX_VERSION:-main}
+    image: ${CONEX_IMAGE:-ghcr.io/serkonda7/conex}-agfeo-ldap:${CONEX_VERSION:-stable}
     build:
       context: .
       target: agfeo-ldap
       args:
-        CONEX_VERSION: ${CONEX_VERSION:-main}
+        CONEX_VERSION: ${CONEX_VERSION:-stable}
     profiles: [agfeo-ldap]
     environment:
       AGFEO_LDAP_BASE_DN: ${AGFEO_LDAP_BASE_DN:-ou=contacts,dc=conex}

@@ -49,8 +49,11 @@ COPY --from=conex-src packages/plugins/agfeo-ldap/package.json packages/plugins/
 COPY --from=conex-src packages/tanss-api/package.json packages/tanss-api/
 COPY --from=conex-src packages/octoja-api/package.json packages/octoja-api/
 COPY --from=conex-src packages/unifi-api/package.json packages/unifi-api/
+# Only the workspaces in the images (and their workspace deps), not the root
+# dev tools (playwright, biome, typescript, turbo).
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-	bun install --frozen-lockfile
+	bun install --frozen-lockfile \
+		--filter server --filter client --filter agfeo-ldap
 
 # Excludes matter for local build contexts (host deps, build output, app data).
 COPY --from=conex-src \
