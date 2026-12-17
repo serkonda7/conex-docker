@@ -125,7 +125,7 @@ warning, see [HTTPS](#https).
 ### Version
 `CONEX_VERSION` in `.env` selects the conex version and is also the image tag:
 
-- `stable`: latest release
+- `stable` (default): latest release
 - a release tag, e.g. `1.1.0`
 - `main`: the `main` branch
 - any other branch, e.g. `feat-foobar`
